@@ -125,7 +125,7 @@ i.f{background:var(--f)}i.w{background:var(--w)}i.g{background:var(--g)}i.s{back
  <h1>Koninkryk</h1>
  <p class="sub">Build a village, grow through three ages and defend your kingdom against the red tribe.</p>
  <div class="dif" id="dif">
-  <button data-d="0">Easy<small>slow enemy</small></button>
+  <button data-d="0">Easy<small>slow, gentle enemy</small></button>
   <button data-d="1" class="sel">Normal<small>fair fight</small></button>
   <button data-d="2">Hard<small>fast attacks</small></button>
  </div>
@@ -202,7 +202,7 @@ const RATE={f:.55,w:.45,g:.4,s:.4,farm:.42};
 const RN={f:'food',w:'wood',g:'gold',s:'stone'};
 const CARRY={f:'#d9534f',w:'#8b5a2b',g:'#f1c232',s:'#bdbdbd'};
 const SKIN=['#8d5a3b','#c68b5e','#5e3b26'];
-const AICFG=[{vil:10,first:540,gap:170,army:4,rate:.8,bonus:0},{vil:16,first:390,gap:140,army:6,rate:1,bonus:0},{vil:22,first:270,gap:110,army:8,rate:1.15,bonus:150}];
+const AICFG=[{vil:9,first:660,gap:220,army:3,rate:.6,bonus:0,spd:.7,tr:.65,dmg:.75},{vil:16,first:390,gap:140,army:6,rate:1,bonus:0,spd:1,tr:1,dmg:1},{vil:22,first:270,gap:110,army:8,rate:1.15,bonus:150,spd:1,tr:1.15,dmg:1}];
 
 let ents=[],nid=1,P=[],blk,bldAt,resAt,vis,exp,water,gc=null,mmBase=null,amb=[],OL=false,fdt=0;
 const fogC=document.createElement('canvas');fogC.width=fogC.height=N;
@@ -215,7 +215,7 @@ const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.4
 const I=(x,y)=>y*N+x,inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N,free=(x,y)=>inb(x,y)&&!blk[I(x,y)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const def=e=>e.k==='u'?UN[e.t]:e.k==='b'?BD[e.t]:e.k==='a'?ANI[e.t]:RS[e.t];
-const spd=u=>u.k==='a'?(u.fast?ANI[u.t].run:ANI[u.t].spd):UN[u.t].spd;
+const spd=u=>u.k==='a'?(u.fast?ANI[u.t].run:ANI[u.t].spd):UN[u.t].spd*(u.o===1&&running?AICFG[diff].spd:1);
 const gType=e=>e.k==='b'?'f':RS[e.t].r;
 function rectDist(x,y,e){if(e.k==='u'||e.k==='a')return Math.max(0,Math.hypot(e.x-x,e.y-y)-.25);const dx=Math.max(e.tx-x,0,x-(e.tx+e.size)),dy=Math.max(e.ty-y,0,y-(e.ty+e.size));return Math.hypot(dx,dy)}
 function nearPt(e,x,y){if(e.k==='u'||e.k==='a')return e;return{x:clamp(x,e.tx,e.tx+e.size),y:clamp(y,e.ty,e.ty+e.size)}}
@@ -356,7 +356,7 @@ function separate(){const us=ents.filter(e=>(e.k==='u'||e.k==='a')&&!e.dead);for
 function nudge(u,x,y){if(u.gat){x*=.3;y*=.3}const nx=u.x+x,ny=u.y+y;if(free(nx|0,ny|0)){u.x=nx;u.y=ny}}
 
 /* ---------- combat ---------- */
-function dmgOf(a,e){const d=def(a);const at=d.atk+(a.k==='u'&&P[a.o].age>=3?2:0);if(e.k==='b')return Math.max(1,at*(d.siege?4:a.t==='villager'?.4:.7));if(e.k==='a')return Math.max(1,at*(a.t==='hunter'?3:1)-ANI[e.t].arm);return Math.max(1,at-UN[e.t].arm-(P[e.o].age>=3?1:0))}
+function dmgOf(a,e){const d=def(a);const at=(d.atk+(a.k==='u'&&P[a.o].age>=3?2:0))*(a.o===1?AICFG[diff].dmg:1);if(e.k==='b')return Math.max(1,at*(d.siege?4:a.t==='villager'?.4:.7));if(e.k==='a')return Math.max(1,at*(a.t==='hunter'?3:1)-ANI[e.t].arm);return Math.max(1,at-UN[e.t].arm-(P[e.o].age>=3?1:0))}
 function strike(a,e){const d=def(a);a.swing=.3;if(d.rng>1.5){const rock=a.t==='catapult',sy=a.k==='b'?a.y-.6:a.y-.5;projs.push({x:a.x,y:sy,e,dmg:dmgOf(a,e),o:a.o,k:rock?'rock':'arrow',sp:rock?6:13,tx:e.x,ty:e.y,d0:Math.hypot(e.x-a.x,e.y-sy),a})}else hit(e,dmgOf(a,e),a.o,a)}
 let aniT=-99;
 function hit(e,dmg,o,src){if(e.dead)return;e.hp-=dmg;e.flash=.15;if(src&&e.k==='a'){e.killer=src;if(e.hp>0)animalHurt(e,src)}
@@ -384,7 +384,7 @@ function stepUnit(u,dt){const d=UN[u.t];u.cd-=dt;u.walk=0;u.gat=0;if(u.swing>0)u
  if(o.t==='build'){const b=o.e;
   if(b.dead){u.ord=o.prev&&!o.prev.e.dead?o.prev:null;return}
   if(b.done){u.path=null;u.pt=null;if(b.t==='farm')order(u,{t:'gather',e:b});else u.ord=o.prev&&!o.prev.e.dead?o.prev:null;return}
-  if(rectDist(u.x,u.y,b)<=.8){u.path=null;u.act='b';u.gat=1;u.face=b.x>u.x?1:-1;const bd=BD[b.t],inc=dt/bd.time;b.prog=Math.min(1,b.prog+inc);b.hp=Math.min(b.mhp,b.hp+bd.hp*.9*inc);
+  if(rectDist(u.x,u.y,b)<=.8){u.path=null;u.act='b';u.gat=1;u.face=b.x>u.x?1:-1;const bd=BD[b.t],inc=dt/bd.time*(b.o===1?AICFG[diff].tr:1);b.prog=Math.min(1,b.prog+inc);b.hp=Math.min(b.mhp,b.hp+bd.hp*.9*inc);
    if(b.prog>=1){b.done=true;mmDirty=1;if(b.o===0)toast(bd.name+' finished!')}}
   else approach(u,b,.75,dt)}}
 function gather(u,o,dt){
@@ -399,9 +399,9 @@ function gather(u,o,dt){
 /* ---------- buildings ---------- */
 function stepBld(b,dt){if(b.flash>0)b.flash-=dt;if(!b.done)return;const d=BD[b.t];
  if(b.q.length){const it=b.q[0];
-  if(it==='age'){b.qt+=dt;if(b.qt>=AGES[P[b.o].age].time){b.qt=0;b.q.shift();P[b.o].age++;P[b.o].ageQ=false;toast(b.o===0?'Welcome to the '+AGES[P[0].age-1].name+'!':'The red tribe reached the '+AGES[P[1].age-1].name)}}
+  if(it==='age'){b.qt+=dt*(b.o===1?AICFG[diff].tr:1);if(b.qt>=AGES[P[b.o].age].time){b.qt=0;b.q.shift();P[b.o].age++;P[b.o].ageQ=false;toast(b.o===0?'Welcome to the '+AGES[P[0].age-1].name+'!':'The red tribe reached the '+AGES[P[1].age-1].name)}}
   else if(popOf(b.o)>=capOf(b.o)){b.wait=1;if(b.o===0&&time-hintT>9){hintT=time;toast('Build more huts so more people can live here')}}
-  else{b.wait=0;b.qt+=dt;if(b.qt>=UN[it].time){b.qt=0;b.q.shift();spawn(b,it)}}}
+  else{b.wait=0;b.qt+=dt*(b.o===1?AICFG[diff].tr:1);if(b.qt>=UN[it].time){b.qt=0;b.q.shift();spawn(b,it)}}}
  if(d.atk){b.cd-=dt;if(b.cd<=0){const en=nearestEnemy(b,d.rng,true);if(en){b.cd=d.cd;strike(b,en)}}}}
 
 /* ---------- AI (red tribe) ---------- */
