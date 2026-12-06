@@ -57,18 +57,22 @@ i.f{background:var(--f)}i.w{background:var(--w)}i.g{background:var(--g)}i.s{back
 .side .n{position:absolute;top:-8px;right:-8px;background:#c8372d;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;display:none}
 #placebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(188px + env(safe-area-inset-bottom));z-index:6;display:none;gap:10px;background:rgba(42,26,12,.95);border:2px solid var(--edge);border-radius:14px;padding:8px 10px;color:#fbe9c5;align-items:center;font-weight:800}
 #placebar.on{display:flex}
+#placebar .pt{display:flex;flex-direction:column;line-height:1.2;padding:0 6px}#placebar .pt small{font-weight:700;opacity:.85}#pst{font-weight:900}#pst.ok{color:#9cff6a}#pst.bad{color:#ff8a7a}
+#bBuild{background:#4c9a3a!important;color:#fff!important;font-size:16px!important;min-height:64px!important}
+.hd{grid-column:1/-1;font:900 14px Nunito,sans-serif;color:#fbe9c5;align-self:end;margin:-2px 0 -4px;height:auto}
 #placebar button{height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--edge);font-weight:900;color:#fff}
 #pOk{background:#4c9a3a}#pNo{background:#8a3a2a}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 72px);left:50%;transform:translateX(-50%);z-index:7;background:rgba(42,26,12,.93);color:#fbecc8;border:2px solid var(--edge);border-radius:12px;padding:8px 16px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
 <div class="side">
+ <button id="bBuild">Build</button>
  <button id="bBox">Select<br>area</button>
  <button id="bIdle">Idle<br>villager<span class="n" id="nIdle">0</span></button>
  <button id="bArmy">Army</button>
  <button id="bHome">Home</button>
 </div>
-<div id="placebar"><span>Place <span id="pname">building</span></span><button id="pOk">Build here</button><button id="pNo">Cancel</button></div>
+<div id="placebar"><span class="pt"><span>Drag the <span id="pname">building</span> into place</span><small id="pst">Checking…</small></span><button id="pOk">Build here</button><button id="pNo">Cancel</button></div>
 <div id="toast"></div>
 
 <style>
@@ -80,13 +84,13 @@ i.f{background:var(--f)}i.w{background:var(--w)}i.g{background:var(--g)}i.s{back
 .bar{height:10px;border-radius:5px;background:#c9b48a;overflow:hidden;margin:4px 0}
 .bar b{display:block;height:100%;background:#4caf50;width:0}
 .bar.y b{background:#e8a33a}
-.acts{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:72px;gap:8px;overflow-y:auto;align-content:start}
-.ab{border-radius:11px;border:2px solid var(--edge);background:var(--parch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font-weight:900;font-size:12px;line-height:1.1}
+.acts{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:auto;gap:8px;overflow-y:auto;align-content:start}
+.ab{min-height:72px;border-radius:11px;border:2px solid var(--edge);background:var(--parch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font-weight:900;font-size:12px;line-height:1.1}
 .ab img{width:36px;height:36px}
 .ab .c{display:flex;gap:5px;font-size:11px;font-weight:800;color:#5a3a1e;white-space:nowrap}
 .ab .c i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px}
 .ab.off{opacity:.5}
-.ab.lk .c{color:#8a2a1a}
+.ab.lk .c{color:#8a2a1a;font-size:10px}
 .ab:active{background:#fff3d6}
 .ab .x{font-size:24px;line-height:1}
 .q{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
@@ -129,7 +133,7 @@ i.f{background:var(--f)}i.w{background:var(--w)}i.g{background:var(--g)}i.s{back
  <ol class="how">
   <li>Tap a <b>villager</b>, then tap a berry bush, tree, gold or stone to gather it.</li>
   <li>Tap the ground to walk there. Drag to look around, pinch to zoom.</li>
-  <li>Use the <b>Build</b> buttons for huts, farms and a barracks.</li>
+  <li>To build: tap the green <b>Build</b> button, choose a building, drag it into place, then tap <b>Build here</b>. A villager walks over and builds it.</li>
   <li>Tap your Town Centre to train villagers and move up an age.</li>
   <li>Train <b>hunters</b> to hunt impala, zebra and warthogs for extra food. Watch out for lions and hyenas!</li>
   <li>Destroy the red Town Centre to win. Protect your blue one!</li>
@@ -582,7 +586,8 @@ function draw(){g=ctx;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#120c06';ctx.
   else if(f.t==='poof'||f.t==='dust'){const k=f.life/.6;g.globalAlpha=k*.7;g.fillStyle=f.t==='dust'?'#b89a6a':'#ddd';circ(f.x*T,f.y*T-6,6+(1-k)*12);g.globalAlpha=1}}
  if(running){g.imageSmoothingEnabled=true;g.drawImage(fogC,0,0,N*T,N*T)}
  if(place){const s=BD[place.t].size,ok=canPlace(place.t,place.tx,place.ty,0);g.globalAlpha=.6;dBody({t:place.t,o:0,tx:place.tx,ty:place.ty,size:s,id:0,done:true});g.globalAlpha=1;
-  g.fillStyle=ok?'rgba(120,255,120,.3)':'rgba(255,80,60,.4)';g.fillRect(place.tx*T,place.ty*T,s*T,s*T);g.strokeStyle=ok?'#9cff6a':'#ff5a4a';g.lineWidth=2;g.strokeRect(place.tx*T,place.ty*T,s*T,s*T)}
+  g.fillStyle=ok?'rgba(120,255,120,.3)':'rgba(255,80,60,.4)';g.fillRect(place.tx*T,place.ty*T,s*T,s*T);g.strokeStyle=ok?'#9cff6a':'#ff5a4a';g.lineWidth=2+Math.sin(clk*6);g.setLineDash([6,4]);g.strokeRect(place.tx*T,place.ty*T,s*T,s*T);g.setLineDash([]);
+  const cx=(place.tx+s/2)*T,cy=(place.ty+s/2)*T,R2=s*T/2+12+Math.sin(clk*5)*2;for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=cx+ax*R2,y=cy+ay*R2;g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(x+ax*7,y+ay*7);g.lineTo(x-ay*6,y+ax*6);g.lineTo(x+ay*6,y-ax*6);g.closePath();g.fill();g.strokeStyle='rgba(42,25,10,.7)';g.lineWidth=1;g.stroke()}}
  ctx.setTransform(DPR,0,0,DPR,0,0);const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);vg.addColorStop(0,'rgba(40,20,0,0)');vg.addColorStop(1,'rgba(40,20,0,.32)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  if(boxR){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='rgba(156,255,106,.15)';ctx.strokeStyle='#9cff6a';ctx.lineWidth=2;const x=Math.min(boxR.x0,boxR.x1),y=Math.min(boxR.y0,boxR.y1),w=Math.abs(boxR.x1-boxR.x0),h=Math.abs(boxR.y1-boxR.y0);ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h)}}
 function drawMM(){const w=mm.width,h=mm.height,s=w/N;mx.setTransform(1,0,0,1,0,0);mx.imageSmoothingEnabled=true;if(mmBase)mx.drawImage(mmBase,0,0,w,h);if(!blk)return;
@@ -606,11 +611,12 @@ let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.ad
 function mark(x,y,c){fx.push({t:'mark',x,y,c,life:.6})}
 function setSel(l){sel=l;panelSig=''}
 function costH(c){return Object.entries(c).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')}
-function btn(a,ic,name,cost,req,extraOff){const lk=req>P[0].age,off=lk||extraOff||!afford(0,cost);return `<button class="ab${off?' off':''}${lk?' lk':''}" data-a="${a}"><img src="${icon(ic)}" alt=""><span>${name}</span><span class="c">${lk?'Needs '+AGES[req-1].name:costH(cost)}</span></button>`}
+function btn(a,ic,name,cost,req,extraOff){const lk=req>P[0].age,off=lk||extraOff||!afford(0,cost);return `<button class="ab${off?' off':''}${lk?' lk':''}" data-a="${a}"><img src="${icon(ic)}" alt=""><span>${name}</span><span class="c">${lk?AGES[req-1].name:costH(cost)}</span></button>`}
 function tip(){const idle=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.ord).length,me=P[0];
+if(!ents.some(e=>e.o===0&&e.t==='house'&&!e.done)&&popOf(0)>=capOf(0)-1)return 'Almost full! Tap the green Build button, then choose Hut.';
  if(idle)return `${idle} villager${idle>1?'s are':' is'} doing nothing. Tap Idle villager to find them.`;
  if(popOf(0)>=capOf(0)-1)return 'Almost full! Build a hut so more people can live here.';
- if(!ents.some(e=>e.o===0&&e.t==='barracks'))return 'Build a Barracks to train swordsmen.';
+ if(!ents.some(e=>e.o===0&&e.t==='barracks'))return 'Tap the green Build button and choose Barracks to train swordsmen.';
  if(me.age<3&&!me.ageQ&&afford(0,AGES[me.age].cost))return 'You can go to the '+AGES[me.age].name+'! Tap your Town Centre.';
  if(me.age<3)return `Gather ${Object.entries(AGES[me.age].cost).map(([k,v])=>v+' '+RN[k]).join(' and ')} to reach the ${AGES[me.age].name}.`;
  return 'Build an army and destroy the red Town Centre!'}
@@ -629,7 +635,7 @@ function renderPanel(){const s=sel;let h='',a='';
   if(e.k==='b'&&e.done&&own&&e.q.length)h+=`<div class="bar y"><b id="qb"></b></div><div class="q">${e.q.map((t,i)=>`<button data-a="x:${i}" aria-label="Cancel"><img src="${icon(t==='age'?'town':t)}" alt=""></button>`).join('')}</div>`;
   else if(e.k==='b'&&e.done&&own){if(BD[e.t].pop)h+=`<p>Room for ${BD[e.t].pop} people.</p>`;if(e.t==='farm')h+='<p>Endless food. Send a villager to work it.</p>';if(BD[e.t].trains)h+='<p>Tap the map to set a gathering point.</p>';if(BD[e.t].drop)h+='<p>Villagers drop off resources here.</p>'}}
  const us=s.filter(e=>e.k==='u'&&e.o===0);
- if(us.some(e=>e.t==='villager'))for(const t of BUILDABLE){const d=BD[t];a+=btn('b:'+t,t,d.name,d.cost,d.age)}
+ if(us.some(e=>e.t==='villager')){a+='<div class="hd">Build a building (tap one):</div>';for(const t of BUILDABLE){const d=BD[t];a+=btn('b:'+t,t,d.name,d.cost,d.age)}}
  if(us.length)a+='<button class="ab" data-a="stop"><span class="x">■</span>Stop</button>';
  if(s.length===1&&s[0].k==='b'&&s[0].o===0&&s[0].done){const b=s[0];for(const t of BD[b.t].trains||[])a+=btn('t:'+t,t,UN[t].name,UN[t].cost,UN[t].age);
   if(b.t==='town'&&P[0].age<3){const ag=AGES[P[0].age];a+=btn('age','town',P[0].ageQ?'Advancing…':'To '+ag.name,ag.cost,1,P[0].ageQ)}}
@@ -650,7 +656,7 @@ function act(a){
  if(a==='stop'){sel.forEach(u=>{if(u.k==='u')order(u,null)});return}
  const [k,v]=a.split(':');
  if(k==='b'){const d=BD[v];if(d.age>P[0].age){toast('Reach the '+AGES[d.age-1].name+' first');return}if(!afford(0,d.cost)){toast('Need more '+lacking(0,d.cost));return}
-  const c=s2w(W/2,H/2-40);place={t:v,tx:Math.round(c.x-d.size/2),ty:Math.round(c.y-d.size/2)};$('pname').textContent=d.name;$('placebar').classList.add('on');toast('Tap the map where the '+d.name+' should go');return}
+  startPlace(v);return}
  const b=sel[0];if(!b||b.k!=='b')return;
  if(k==='t'){const d=UN[v];if(d.age>P[0].age){toast('Reach the '+AGES[d.age-1].name+' first');return}if(b.q.length>=6){toast('The queue is full');return}if(!afford(0,d.cost)){toast('Need more '+lacking(0,d.cost));return}pay(0,d.cost);b.q.push(v)}
  else if(k==='age'){if(P[0].ageQ)return;const ag=AGES[P[0].age];if(!afford(0,ag.cost)){toast('Need more '+lacking(0,ag.cost));return}pay(0,ag.cost);b.q.push('age');P[0].ageQ=true;toast('Advancing to the '+ag.name+'…')}
@@ -658,9 +664,15 @@ function act(a){
  panelSig=''}
 $('acts').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b)act(b.dataset.a)});
 $('info').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b)act(b.dataset.a)});
+function startPlace(t){const d=BD[t],c=s2w(W/2,H/2-60);let tx=Math.round(c.x-d.size/2),ty=Math.round(c.y-d.size/2);
+ search:for(let r=0;r<10;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(canPlace(t,tx+dx,ty+dy,0)){tx+=dx;ty+=dy;break search}}
+ place={t,tx,ty};$('pname').textContent=d.name;$('placebar').classList.add('on');updPlace();toast('Drag the '+d.name+' to a good spot, then tap Build here')}
+function updPlace(){if(!place)return;const ok=canPlace(place.t,place.tx,place.ty,0),el=$('pst');el.textContent=ok?'✓ Good spot':'✗ Blocked here — drag it to open ground';el.className=ok?'ok':'bad';$('pOk').style.opacity=ok?1:.5}
+function builders(){let v=sel.filter(s=>s.t==='villager'&&s.o===0&&!s.dead);if(v.length)return v;const all=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.dead);if(!all.length)return[];const c=place?{x:place.tx,y:place.ty}:s2w(W/2,H/2);const idle=all.filter(e=>!e.ord),pool=idle.length?idle:all;pool.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y));return[pool[0]]}
 function confirmPlace(){if(!place)return;const t=place.t,d=BD[t];if(!canPlace(t,place.tx,place.ty,0)){toast("Can't build there. Pick open, explored ground.");return}if(!afford(0,d.cost)){toast('Need more '+lacking(0,d.cost));return}
- pay(0,d.cost);const b=addBld(t,place.tx,place.ty,0,false);sel.filter(s=>s.t==='villager'&&s.o===0).forEach(u=>order(u,{t:'build',e:b,prev:u.ord&&u.ord.t==='gather'&&u.ord.e.k==='r'?u.ord:null}));
- mark(b.x,b.y,'#9cff6a');cancelPlace()}
+ const bs=builders();if(!bs.length){toast('You need a villager to build. Train one at the Town Centre.');return}
+ pay(0,d.cost);const b=addBld(t,place.tx,place.ty,0,false);bs.forEach(u=>order(u,{t:'build',e:b,prev:u.ord&&u.ord.t==='gather'&&u.ord.e.k==='r'?u.ord:null}));
+ mark(b.x,b.y,'#9cff6a');toast((bs.length>1?'Your villagers are':'A villager is')+' on the way to build the '+d.name);cancelPlace()}
 function cancelPlace(){place=null;$('placebar').classList.remove('on')}
 $('pOk').onclick=confirmPlace;$('pNo').onclick=cancelPlace;
 
@@ -685,7 +697,7 @@ function pick(wx,wy){let best=null,bd=.8;
  return null}
 let lastTap={};
 function tap(sx,sy,alt){const p=s2w(sx,sy);
- if(place){const s=BD[place.t].size;place.tx=Math.round(p.x-s/2);place.ty=Math.round(p.y-s/2);return}
+ if(place){const s=BD[place.t].size;place.tx=Math.round(p.x-s/2);place.ty=Math.round(p.y-s/2);updPlace();return}
  const e=pick(p.x,p.y);if(alt){command(p.x,p.y,e);return}
  const now=performance.now();
  if(e&&e.k==='u'&&e.o===0&&lastTap.e===e&&now-lastTap.t<380){const a=s2w(0,0),b=s2w(W,H);setSel(ents.filter(u=>u.k==='u'&&u.o===0&&u.t===e.t&&u.x>a.x&&u.x<b.x&&u.y>a.y&&u.y<b.y));lastTap={};return}
@@ -698,12 +710,13 @@ function tap(sx,sy,alt){const p=s2w(sx,sy);
 const pts=new Map();let drag=null,pinch=null,gest=false;
 const clampCam=()=>{cam.x=clamp(cam.x,0,N*T);cam.y=clamp(cam.y,0,N*T)};
 cv.addEventListener('pointerdown',e=>{if(!running||paused||over)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pts.size===1){gest=false;drag={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,box:boxMode||e.shiftKey,btn:e.button}}
+ if(pts.size===1){gest=false;let gh=false;if(place){const w=s2w(e.clientX,e.clientY),s=BD[place.t].size;gh=w.x>place.tx-.8&&w.x<place.tx+s+.8&&w.y>place.ty-.8-HA[place.t]*s&&w.y<place.ty+s+.8}drag={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,box:!gh&&(boxMode||e.shiftKey),btn:e.button,ghost:gh}}
  else if(pts.size===2){gest=true;drag=null;boxR=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:cam.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:cam.x,cy:cam.y}}});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),z=clamp(pinch.z*d/pinch.d,.5,2.2),mx2=(a.x+b.x)/2,my2=(a.y+b.y)/2;const wx=(pinch.mx-W/2)/pinch.z+pinch.cx,wy=(pinch.my-H/2)/pinch.z+pinch.cy;cam.z=z;cam.x=wx-(mx2-W/2)/z;cam.y=wy-(my2-H/2)/z;clampCam();return}
  if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>10)drag.moved=true;if(!drag.moved)return;
-  if(drag.box)boxR={x0:drag.sx,y0:drag.sy,x1:e.clientX,y1:e.clientY};else{cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam()}}});
+  if(drag.ghost&&place){const w=s2w(e.clientX,e.clientY-30),s=BD[place.t].size,nx=Math.round(w.x-s/2),ny=Math.round(w.y-s/2);if(nx!==place.tx||ny!==place.ty){place.tx=nx;place.ty=ny;updPlace()}}
+  else if(drag.box)boxR={x0:drag.sx,y0:drag.sy,x1:e.clientX,y1:e.clientY};else{cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam()}}});
 function pend(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
  if(drag&&!gest){if(!drag.moved)tap(e.clientX,e.clientY,drag.btn===2);else if(drag.box&&boxR){const a=s2w(Math.min(boxR.x0,boxR.x1),Math.min(boxR.y0,boxR.y1)),b=s2w(Math.max(boxR.x0,boxR.x1),Math.max(boxR.y0,boxR.y1));const us=ents.filter(u=>u.k==='u'&&u.o===0&&!u.dead&&u.x>=a.x-.3&&u.x<=b.x+.3&&u.y>=a.y&&u.y<=b.y+.5);if(us.length)setSel(us);if(boxMode){boxMode=false;$('bBox').classList.remove('on')}}}
  boxR=null;if(pts.size<2)pinch=null;if(!pts.size){drag=null;gest=false}else drag=null}
@@ -715,6 +728,7 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 let mmDown=false;function mmJump(e){const r=mm.getBoundingClientRect();cam.x=clamp((e.clientX-r.left)/r.width,0,1)*N*T;cam.y=clamp((e.clientY-r.top)/r.height,0,1)*N*T}
 mm.addEventListener('pointerdown',e=>{if(!running)return;try{mm.setPointerCapture(e.pointerId)}catch(_){}mmDown=true;mmJump(e)});mm.addEventListener('pointermove',e=>{if(mmDown)mmJump(e)});mm.addEventListener('pointerup',()=>mmDown=false);mm.addEventListener('pointercancel',()=>mmDown=false);
 const focus=e=>{cam.x=e.x*T;cam.y=e.y*T};
+$('bBuild').onclick=()=>{if(!running||over)return;cancelPlace();if(!sel.some(s=>s.t==='villager'&&s.o===0)){const v=builders();if(!v.length){toast('You need a villager to build. Train one at the Town Centre.');return}setSel(v);focus(v[0])}panelSig='';uiTick();toast('Pick a building from the list at the bottom')};
 $('bBox').onclick=()=>{boxMode=!boxMode;$('bBox').classList.toggle('on',boxMode);if(boxMode)toast('Drag a box around your people')};
 $('bIdle').onclick=()=>{const l=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.ord&&!e.dead);if(!l.length){toast('Everyone is busy');return}const u=l[idleIdx++%l.length];setSel([u]);focus(u)};
 $('bArmy').onclick=()=>{const l=ents.filter(e=>e.o===0&&e.k==='u'&&e.t!=='villager'&&e.t!=='hunter'&&!e.dead);if(!l.length){toast('No soldiers yet. Build a Barracks.');return}setSel(l);let x=0,y=0;l.forEach(u=>{x+=u.x;y+=u.y});focus({x:x/l.length,y:y/l.length})};
