@@ -683,11 +683,13 @@ function startPlace(t){const d=BD[t],c=s2w(W/2,H/2-60);let tx=Math.round(c.x-d.s
  search:for(let r=0;r<10;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(canPlace(t,tx+dx,ty+dy,0)){tx+=dx;ty+=dy;break search}}
  place={t,tx,ty};$('pname').textContent=d.name;$('placebar').classList.add('on');updPlace();toast('Drag the '+d.name+' to a good spot, then tap Build here')}
 function updPlace(){if(!place)return;const ok=canPlace(place.t,place.tx,place.ty,0),el=$('pst');el.textContent=ok?'✓ Good spot':'✗ Blocked here — drag it to open ground';el.className=ok?'ok':'bad';$('pOk').style.opacity=ok?1:.5}
-function builders(){let v=sel.filter(s=>s.t==='villager'&&s.o===0&&!s.dead);if(v.length)return v;const all=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.dead);if(!all.length)return[];const c=place?{x:place.tx,y:place.ty}:s2w(W/2,H/2);const idle=all.filter(e=>!e.ord),pool=idle.length?idle:all;pool.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y));return[pool[0]]}
+function builders(){const v=sel.filter(s=>s.t==='villager'&&s.o===0&&!s.dead);if(v.length>1)return v;const all=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.dead);if(!all.length)return[];
+ const s2=place?BD[place.t].size:0,c=place?{x:place.tx+s2/2,y:place.ty+s2/2}:s2w(W/2,H/2),dist=e=>Math.hypot(e.x-c.x,e.y-c.y);
+ const free2=all.filter(e=>!e.ord||e.ord.t!=='build'),pool=free2.length?free2:all;pool.sort((a,b)=>dist(a)-dist(b));return[pool[0]]}
 function confirmPlace(){if(!place)return;const t=place.t,d=BD[t];if(!canPlace(t,place.tx,place.ty,0)){toast("Can't build there. Pick open, explored ground.");return}if(!afford(0,d.cost)){toast('Need more '+lacking(0,d.cost));return}
  const bs=builders();if(!bs.length){toast('You need a villager to build. Train one at the Town Centre.');return}
  pay(0,d.cost);const b=addBld(t,place.tx,place.ty,0,false);bs.forEach(u=>order(u,{t:'build',e:b,prev:u.ord&&u.ord.t==='gather'&&u.ord.e.k==='r'?u.ord:null}));
- mark(b.x,b.y,'#9cff6a');toast((bs.length>1?'Your villagers are':'A villager is')+' on the way to build the '+d.name);cancelPlace()}
+ mark(b.x,b.y,'#9cff6a');for(const u of bs)mark(u.x,u.y,'#ffd34a');toast((bs.length>1?bs.length+' villagers are':'The closest villager is')+' on the way to build the '+d.name);setSel(bs.length>1?bs:[b]);cancelPlace()}
 function cancelPlace(){place=null;$('placebar').classList.remove('on')}
 $('pOk').onclick=confirmPlace;$('pNo').onclick=cancelPlace;
 
@@ -743,7 +745,7 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 let mmDown=false;function mmJump(e){const r=mm.getBoundingClientRect();cam.x=clamp((e.clientX-r.left)/r.width,0,1)*N*T;cam.y=clamp((e.clientY-r.top)/r.height,0,1)*N*T}
 mm.addEventListener('pointerdown',e=>{if(!running)return;try{mm.setPointerCapture(e.pointerId)}catch(_){}mmDown=true;mmJump(e)});mm.addEventListener('pointermove',e=>{if(mmDown)mmJump(e)});mm.addEventListener('pointerup',()=>mmDown=false);mm.addEventListener('pointercancel',()=>mmDown=false);
 const focus=e=>{cam.x=e.x*T;cam.y=e.y*T};
-$('bBuild').onclick=()=>{if(!running||over)return;cancelPlace();if(!sel.some(s=>s.t==='villager'&&s.o===0)){const v=builders();if(!v.length){toast('You need a villager to build. Train one at the Town Centre.');return}setSel(v);focus(v[0])}panelSig='';uiTick();toast('Pick a building from the list at the bottom')};
+$('bBuild').onclick=()=>{if(!running||over)return;cancelPlace();if(!sel.some(s=>s.t==='villager'&&s.o===0)){const v=builders();if(!v.length){toast('You need a villager to build. Train one at the Town Centre.');return}setSel(v)}panelSig='';uiTick();toast('Pick a building from the list at the bottom')};
 $('bBox').onclick=()=>{boxMode=!boxMode;$('bBox').classList.toggle('on',boxMode);if(boxMode)toast('Drag a box around your people')};
 $('bIdle').onclick=()=>{const l=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.ord&&!e.dead);if(!l.length){toast('Everyone is busy');return}const u=l[idleIdx++%l.length];setSel([u]);focus(u)};
 $('bArmy').onclick=()=>{const l=ents.filter(e=>e.o===0&&e.k==='u'&&e.t!=='villager'&&e.t!=='hunter'&&!e.dead);if(!l.length){toast('No soldiers yet. Build a Barracks.');return}setSel(l);let x=0,y=0;l.forEach(u=>{x+=u.x;y+=u.y});focus({x:x/l.length,y:y/l.length})};
