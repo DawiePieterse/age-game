@@ -78,18 +78,21 @@ i.f{background:var(--f)}i.w{background:var(--w)}i.g{background:var(--g)}i.s{back
 <style>
 .bot{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;padding:10px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);background:linear-gradient(#5a3a1e,#34210f);border-top:3px solid var(--edge);height:calc(174px + env(safe-area-inset-bottom))}
 #mm{width:152px;height:152px;flex:none;border:3px solid var(--edge);border-radius:8px;background:#000;touch-action:none}
-.info{width:250px;flex:none;background:var(--parch);border-radius:10px;padding:8px 12px;overflow:hidden;box-shadow:inset 0 0 0 2px #d8bf8c}
+.info{width:250px;flex:none;background:var(--parch);border-radius:10px;padding:8px 12px;overflow-y:auto;box-shadow:inset 0 0 0 2px #d8bf8c}
 .info h3{margin:0 0 2px;font:900 17px Nunito,sans-serif}
 .info p{margin:4px 0;font-size:14px}
 .bar{height:10px;border-radius:5px;background:#c9b48a;overflow:hidden;margin:4px 0}
 .bar b{display:block;height:100%;background:#4caf50;width:0}
 .bar.y b{background:#e8a33a}
-.acts{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:auto;gap:8px;overflow-y:auto;align-content:start}
-.ab{min-height:72px;border-radius:11px;border:2px solid var(--edge);background:var(--parch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font-weight:900;font-size:12px;line-height:1.1}
+.acts{flex:1;padding:9px 9px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:auto;gap:8px;overflow-y:auto;align-content:start}
+.ab{position:relative;min-height:72px;border-radius:11px;border:2px solid var(--edge);background:var(--parch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;font-weight:900;font-size:12px;line-height:1.1}
 .ab img{width:36px;height:36px}
 .ab .c{display:flex;gap:5px;font-size:11px;font-weight:800;color:#5a3a1e;white-space:nowrap}
 .ab .c i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px}
 .ab.off{opacity:.5}
+.ab .qn{position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;border-radius:13px;background:#c8372d;color:#fff;font:900 15px/22px Nunito,sans-serif;border:2px solid #fff;padding:0 6px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.q button{position:relative}.q .qc{position:absolute;bottom:-6px;right:-6px;background:#2a1a0c;color:#fff;border-radius:9px;font:900 11px/16px Nunito,sans-serif;min-width:18px;padding:0 4px}
+#qt{font-weight:800}
 .ab.lk .c{color:#8a2a1a;font-size:10px}
 .ab:active{background:#fff3d6}
 .ab .x{font-size:24px;line-height:1}
@@ -543,7 +546,8 @@ function dBld(b){const X=b.tx*T,Y=b.ty*T,S=b.size*T,top=Y-S*HA[b.t];
   if(b.t==='house'&&Math.random()<fdt*.7)puff('smoke',X+S/2,Y-S*.14,{vx:4+Math.random()*3,vy:-14,r:2.5,gr:4,life:2.2,ml:2.2});
   if(b.t!=='farm'&&b.hp<b.mhp*.5){const k=b.size>1?1:.7;flame(X+S*.3,Y+S*.42,k);if(b.hp<b.mhp*.3)flame(X+S*.7,Y+S*.5,k*.9);if(Math.random()<fdt*5)puff('dark',X+S*.3+Math.random()*S*.4,Y+S*.3,{vx:6,vy:-20,r:4,gr:7,life:2,ml:2})}}
  if(sel.includes(b)){g.strokeStyle=b.o===0?'#9cff6a':'#ff5a4a';g.lineWidth=2.5;const k=10;for(const [cx,cy,sx,sy] of [[X,Y,1,1],[X+S,Y,-1,1],[X,Y+S,1,-1],[X+S,Y+S,-1,-1]]){g.beginPath();g.moveTo(cx,cy+k*sy);g.lineTo(cx,cy);g.lineTo(cx+k*sx,cy);g.stroke()}}
- if(sel.includes(b)||b.hp<b.mhp)hpBar(X+S/2,top-10,b.hp/b.mhp,b.o===0)}
+ if(sel.includes(b)||b.hp<b.mhp)hpBar(X+S/2,top-10,b.hp/b.mhp,b.o===0);
+ if(b.o===0&&b.done&&b.q.length){const it=b.q[0],tm=it==='age'?AGES[P[0].age].time:UN[it].time,bx=X+S-4,by=top+4;g.fillStyle='rgba(42,25,10,.85)';circ(bx,by,11);g.strokeStyle=b.wait?'#ff8a7a':'#ffd34a';g.lineWidth=3;g.beginPath();g.arc(bx,by,11,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,b.qt/tm));g.stroke();g.fillStyle='#fff';g.font='900 12px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(b.q.length),bx,by+.5);g.textBaseline='alphabetic'}}
 function dUnit(u){const x=u.x*T,y=u.y*T,p=P[u.o],c=p.col,c2=p.col2,t=u.t,sk=SKIN[u.id%3],big=t==='rider'||t==='catapult';
  const w=u.walk?Math.sin(u.anim*13):0,bob=u.walk?Math.abs(w)*1.2:0;
  if(sel.includes(u)){const pl=Math.sin(clk*6)*.8;g.strokeStyle=u.o===0?'#9cff6a':'#ff5a4a';g.lineWidth=2;g.beginPath();g.ellipse(x,y,(big?15:9)+pl,(big?6:4)+pl*.4,0,0,7);g.stroke()}
@@ -622,7 +626,7 @@ let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.ad
 function mark(x,y,c){fx.push({t:'mark',x,y,c,life:.6})}
 function setSel(l){sel=l;panelSig=''}
 function costH(c){return Object.entries(c).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')}
-function btn(a,ic,name,cost,req,extraOff){const lk=req>P[0].age,off=lk||extraOff||!afford(0,cost);return `<button class="ab${off?' off':''}${lk?' lk':''}" data-a="${a}"><img src="${icon(ic)}" alt=""><span>${name}</span><span class="c">${lk?AGES[req-1].name:costH(cost)}</span></button>`}
+function btn(a,ic,name,cost,req,extraOff,qn){const lk=req>P[0].age,off=lk||extraOff||!afford(0,cost);return `<button class="ab${off?' off':''}${lk?' lk':''}" data-a="${a}">${qn?`<span class="qn">${qn}</span>`:''}<img src="${icon(ic)}" alt=""><span>${name}</span><span class="c">${lk?AGES[req-1].name:costH(cost)}</span></button>`}
 function tip(){const idle=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.ord).length,me=P[0];
 if(!ents.some(e=>e.o===0&&e.t==='house'&&!e.done)&&popOf(0)>=capOf(0)-1)return 'Almost full! Tap the green Build button, then choose Hut.';
  if(idle)return `${idle} villager${idle>1?'s are':' is'} doing nothing. Tap Idle villager to find them.`;
@@ -643,12 +647,12 @@ function renderPanel(){const s=sel;let h='',a='';
   if(e.t==='hunter'&&own)h+='<p>Hunts animals by itself. Kills give +50% food.</p>';
   if(e.k==='u'&&e.t!=='villager'&&e.t!=='hunter')h+=`<p>Attack ${d.atk} · Armour ${d.arm}${d.rng>1.5?' · Range '+d.rng:''}</p>`;
   if(e.k==='b'&&!e.done)h+=`<p>Being built</p><div class="bar y"><b id="cpb"></b></div>`;
-  if(e.k==='b'&&e.done&&own&&e.q.length)h+=`<div class="bar y"><b id="qb"></b></div><div class="q">${e.q.map((t,i)=>`<button data-a="x:${i}" aria-label="Cancel"><img src="${icon(t==='age'?'town':t)}" alt=""></button>`).join('')}</div>`;
+  if(e.k==='b'&&e.done&&own&&e.q.length){h+=`<p id="qt"></p><div class="bar y"><b id="qb"></b></div><div class="q">${e.q.map((t,i)=>`<button data-a="x:${i}" aria-label="Cancel ${t==='age'?'age':UN[t].name}"><img src="${icon(t==='age'?'town':t)}" alt="">${i===0?'<span class="qc">now</span>':''}</button>`).join('')}</div><p style="font-size:12px;opacity:.75">Tap a picture to cancel it.</p>`}
   else if(e.k==='b'&&e.done&&own){if(BD[e.t].pop)h+=`<p>Room for ${BD[e.t].pop} people.</p>`;if(e.t==='farm')h+='<p>Endless food. Send a villager to work it.</p>';if(BD[e.t].trains)h+='<p>Tap the map to set a gathering point.</p>';if(BD[e.t].drop)h+='<p>Villagers drop off resources here.</p>'}}
  const us=s.filter(e=>e.k==='u'&&e.o===0);
  if(us.some(e=>e.t==='villager')){a+='<div class="hd">Build a building (tap one):</div>';for(const t of BUILDABLE){const d=BD[t];a+=btn('b:'+t,t,d.name,d.cost,d.age)}}
  if(us.length)a+='<button class="ab" data-a="stop"><span class="x">■</span>Stop</button>';
- if(s.length===1&&s[0].k==='b'&&s[0].o===0&&s[0].done){const b=s[0];for(const t of BD[b.t].trains||[])a+=btn('t:'+t,t,UN[t].name,UN[t].cost,UN[t].age);
+ if(s.length===1&&s[0].k==='b'&&s[0].o===0&&s[0].done){const b=s[0];for(const t of BD[b.t].trains||[])a+=btn('t:'+t,t,UN[t].name,UN[t].cost,UN[t].age,false,b.q.filter(x=>x===t).length);
   if(b.t==='town'&&P[0].age<3){const ag=AGES[P[0].age];a+=btn('age','town',P[0].ageQ?'Advancing…':'To '+ag.name,ag.cost,1,P[0].ageQ)}}
  if(s.length)a+='<button class="ab" data-a="desel"><span class="x">✕</span>Close</button>';
  $('info').innerHTML=h;$('acts').innerHTML=a;liveInfo()}
@@ -657,7 +661,7 @@ function liveInfo(){const e=sel[0],q=id=>document.getElementById(id);if(q('tip')
  if(q('amt'))q('amt').textContent=`${Math.ceil(e.amt)} ${RN[RS[e.t].r]} left`;
  if(q('car'))q('car').textContent=e.carry>=1?`Carrying ${Math.floor(e.carry)} ${RN[e.ct]}`:(e.ord?'Working':'Waiting for orders');
  if(q('cpb'))q('cpb').style.width=(100*e.prog)+'%';
- if(q('qb')&&e.q.length){const it=e.q[0],tm=it==='age'?AGES[P[e.o].age].time:UN[it].time;q('qb').style.width=(100*e.qt/tm)+'%'}}
+ if(q('qb')&&e.q.length){const it=e.q[0],tm=it==='age'?AGES[P[e.o].age].time:UN[it].time;q('qb').style.width=(100*e.qt/tm)+'%';if(q('qt')){const nm=it==='age'?'the '+AGES[P[e.o].age].name:UN[it].name,w=e.q.length-1;q('qt').textContent=(e.wait?'Waiting for a hut: ':'Training ')+nm+' ('+Math.max(0,Math.ceil(tm-e.qt))+'s)'+(w?` · ${w} more in line`:'')}}}
 function uiTick(){const r=P[0].res;$('rf').textContent=Math.floor(r.f);$('rw').textContent=Math.floor(r.w);$('rg').textContent=Math.floor(r.g);$('rs').textContent=Math.floor(r.s);
  $('rp').textContent=popOf(0)+'/'+capOf(0);$('age').textContent=AGES[P[0].age-1].name;$('clock').textContent=fmt(time);
  const idle=ents.filter(e=>e.o===0&&e.t==='villager'&&!e.ord&&!e.dead).length;$('nIdle').textContent=idle;$('nIdle').style.display=idle?'block':'none';
