@@ -12,6 +12,8 @@ Build a village, gather food, wood, gold and stone, grow through the Stone, Bron
 - Build huts (room for 5 people each), farms (endless food), storehouses and a barracks.
 - Tap the Town Centre to train villagers and move up an age.
 - Bronze Age: archers, riders, watch towers. Iron Age: catapults, and every unit gets stronger.
+- Train hunters at the Town Centre. They hunt impala, zebra and warthogs by themselves and get 50% more food from each kill.
+- Watch out: lions and hyenas attack anyone who comes close, and elephants and warthogs fight back.
 - Destroy the red Town Centre to win.
 
 Single self-contained `index.html`: no build step, no assets.
